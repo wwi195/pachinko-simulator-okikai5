@@ -17,7 +17,7 @@ const game = {
   rushSessionHitCounts: { big: 0, small: 0 },
   rushEntryBalls: 0, // RUSH突入契機（初当たり）の実質獲得出玉
   rushNominal: 0, // 初当たり含むRUSHの表示出玉（TOTAL）
-  eigyoAlertShown: false,
+  eigyoAlertShown: false, dayStartSpins: 0, dayNumber: 1,
   hitHistory: [], // 大当たり履歴 [{games, chain}]（新しい順。chain=null はRUSH結果待ち、0はRUSHなし）
   rushCycleSpins: 0, // 直近のRUSH突入/当選から何回転目か
   allRushStats: { rushTotalSpins: 0 },
@@ -71,7 +71,7 @@ function handleSpecSelect(key) {
 // ---- 通常時ハンドラ ----
 
 function checkEigyoAlert() {
-  if (!game.eigyoAlertShown && game.totalSpins >= 2000) {
+  if (!game.eigyoAlertShown && game.totalSpins - (game.dayStartSpins || 0) >= 2000) {
     game.eigyoAlertShown = true;
     setState('eigyo_alert');
     return true;
@@ -237,6 +237,16 @@ function handleRushResultEnd() {
 
 function handleTaiten() {
   setState('taiten_result');
+}
+
+// 翌日も打つ（pf-day.js から呼ばれる）：コンプリートは取り直し、その日の回転数を数え直す
+function pfNextDay() {
+  if (typeof Complete !== 'undefined' && Complete.reset) Complete.reset();
+  game.dayStartSpins = game.totalSpins;
+  game.dayNumber = (game.dayNumber || 1) + 1;
+  game.eigyoAlertShown = false;
+  addLog(`${game.dayNumber}日目 開始`, 'add');
+  handleEigyoHai();
 }
 
 function handleEigyoHai() {
@@ -742,3 +752,6 @@ window.PF_AUTO = {
   stopStates: ['taiten_result'],
   rushEndStates: ['rush_result'],
 };
+
+// ---- 営業終了の扱い（pf-common/pf-day.js）：最初の2択画面で「居座る／翌日も打つ」を選び、営業終了は聞かずにその通り進める ----
+window.PF_DAY = { state: () => game.state, alertState: 'eigyo_alert', stay: 'handleEigyoHai', next: 'pfNextDay', day: () => game.dayNumber || 1 };
