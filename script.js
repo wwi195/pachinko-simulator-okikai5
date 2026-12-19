@@ -548,7 +548,7 @@ function buildScreen(state) {
         <p class="chain-label">${chainCount}連チャン中</p>
         <p class="rush-title">超旋風RUSH</p>
         <p class="pf-total">TOTAL ${game.rushNominal.toLocaleString()}個</p>
-        <p class="rush-sub">獲得出玉 <span>${totalBalls.toLocaleString()}</span> 球</p>
+        <p class="pf-actual">獲得出玉 <span>${totalBalls.toLocaleString()}</span> 球</p>
         <p class="rush-sub">時短残り <span id="st-remaining-num">${game.rush.jitanRemaining}</span> 回</p>
         <div class="rush-spin-btns">
           <button class="btn-rush-spin" onclick="handleRushSpin()">1回転</button>
@@ -563,7 +563,7 @@ function buildScreen(state) {
         <p class="chain-label">${chainCount}連チャン中</p>
         <p class="rush-title final-title">ファイナルチャンス</p>
         <p class="pf-total">TOTAL ${game.rushNominal.toLocaleString()}個</p>
-        <p class="rush-sub">獲得出玉 <span>${totalBalls.toLocaleString()}</span> 球</p>
+        <p class="pf-actual">獲得出玉 <span>${totalBalls.toLocaleString()}</span> 球</p>
         <p class="rush-sub">残保留 <span>${game.rush.reserveRemaining}</span></p>
         <button class="btn-action final-push" onclick="handleFinalChancePush()">PUSH</button>
         <p class="prob-hint">当選確率 1/3.99</p>
