@@ -241,6 +241,7 @@ function handleTaiten() {
 
 // 翌日も打つ（pf-day.js から呼ばれる）：コンプリートは取り直し、その日の回転数を数え直す
 function pfNextDay() {
+  if (window.PFDay) PFDay.cashOut(); // 持ち玉を500円単位で換金、端数はお菓子（オーナー 2026-12-20）
   if (typeof Complete !== 'undefined' && Complete.reset) Complete.reset();
   game.dayStartSpins = game.totalSpins;
   game.dayNumber = (game.dayNumber || 1) + 1;
@@ -318,7 +319,7 @@ function render() {
 // ---- 差玉推移グラフ ----
 // 差玉 = 持ち玉 − 投資玉（1000円=250玉）。横軸は通常時の総回転数
 function currentDiffBalls() {
-  return Math.round(game.mochiDama - game.toushi / 4);
+  return Math.round(game.mochiDama + (game.bankedBalls || 0) - game.toushi / 4);
 }
 function recordSlump() {
   if (!game.slump) game.slump = [{ x: 0, y: 0 }];
@@ -411,7 +412,7 @@ function renderHeader() {
   document.getElementById('mochi-dama').textContent = mochiInt.toLocaleString();
   document.getElementById('toushi-value').textContent = game.toushi.toLocaleString();
 
-  const shuushi = game.mochiDama > 0 ? Math.floor(game.mochiDama) * 4 - game.toushi : -game.toushi;
+  const shuushi = (game.bankedYen || 0) + (game.mochiDama > 0 ? Math.floor(game.mochiDama) * 4 - game.toushi : -game.toushi);
   const shuushiEl = document.getElementById('shuushi-value');
   shuushiEl.textContent = (shuushi >= 0 ? '+' : '') + shuushi.toLocaleString();
   shuushiEl.className = 'money-value ' + (shuushi >= 0 ? 'green' : 'red');
@@ -634,7 +635,7 @@ function buildScreen(state) {
     case 'taiten_result': {
       const mochi = Math.floor(game.mochiDama);
       const mochiYen = mochi * 4;
-      const shuushi = mochiYen - game.toushi;
+      const shuushi = (game.bankedYen || 0) + (mochiYen - game.toushi);
       const shuushiColor = shuushi >= 0 ? '#2e9e5b' : '#d24141';
       const shuushiSign = shuushi >= 0 ? '＋' : '';
       const normalFirstHit = game.normalHitCounts.odd + game.normalHitCounts.even;
